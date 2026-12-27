@@ -14,7 +14,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oxypages/deploy-action@v1
         with:
           api-key: ${{ secrets.OXYPAGES_API_KEY }}
@@ -97,13 +97,26 @@ output folder rather than the repository root.
 when the id is missing, which means one typo silently produces a fresh site on
 every push. This one fails on the first run instead.
 
-**Every version is kept.** Each run adds a numbered deployment you can see and
-roll back to under Version History, marked as an API deploy.
+**Each run makes a new version.** You find it under Deployments in your project,
+marked as an API deploy. On a paid plan you can make an earlier one live again
+there. On Free, revert the commit and push, and the action publishes the older
+files.
 
 **Limits.** 100 MB per archive, 5 MB per HTML page, 25 MB per other file, and
 60 deploys an hour per account. Storage and page counts follow your plan. When
 one of these is hit the API says which, and the action fails the step with that
 message.
+
+**Many files?** The action sends one zip, and a zip takes fewer files than our
+command line tool does. If the step ends with "Too many files for one publish",
+use the tool for the last step instead. It takes the same secret and variable,
+and uploads only new or changed files:
+
+```yaml
+      - run: npx --yes oxypages@1 ./dist --project ${{ vars.OXYPAGES_SITE_ID }}
+        env:
+          OXYPAGES_TOKEN: ${{ secrets.OXYPAGES_API_KEY }}
+```
 
 **An `index.html` must sit at the top of `build-dir`.** OxyPages serves it as
 the homepage. The action checks before uploading, so you get a clear failure
