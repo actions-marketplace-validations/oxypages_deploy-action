@@ -34,8 +34,8 @@ With a build step:
 
 ## Setup
 
-1. **Get an API key.** oxypages.com → Profile → API Keys → create one. It
-   starts with `oxy_` and is shown once. Every plan can use the API, including
+1. **Get an API key.** In the OxyPages dashboard, open **Account Settings**,
+   **API Keys** and create one. It starts with `oxy_` and is shown once. Every plan can use the API, including
    the free one; the only requirement is a verified email address.
    Limit the key to the one project you deploy: packages your build installs run
    on the same machine as the key.
@@ -102,15 +102,16 @@ marked as an API deploy. On a paid plan you can make an earlier one live again
 there. On Free, revert the commit and push, and the action publishes the older
 files.
 
-**Limits.** 100 MB per archive, 5 MB per HTML page, 25 MB per other file, and
-60 deploys an hour per account. Storage and page counts follow your plan. When
+**Limits.** 100 MB per archive and 5 MB per HTML page. Any other file can be up
+to 25 MB on Free and Lite and 100 MB on Starter and Growth. Storage and the
+number of deploys a day follow [your plan](https://oxypages.com/pricing). When
 one of these is hit the API says which, and the action fails the step with that
 message.
 
 **Many files?** The action sends one zip, and a zip takes fewer files than our
 command line tool does. If the step ends with "Too many files for one publish",
 use the tool for the last step instead. It takes the same secret and variable,
-and uploads only new or changed files:
+and doesn't send unchanged pictures and scripts again:
 
 ```yaml
       - run: npx --yes oxypages@1 ./dist --project ${{ vars.OXYPAGES_SITE_ID }}
